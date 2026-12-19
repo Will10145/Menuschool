@@ -4,7 +4,7 @@ import SwiftUI
 import Sparkle
 
 @main
-struct SchoolviewApp: App {
+struct MenuschoolApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
     @StateObject private var updater = SparkleUpdateController()
@@ -14,7 +14,7 @@ struct SchoolviewApp: App {
             CalendarPopover(model: model)
                 .frame(width: 360, height: 560)
         } label: {
-            Label("Schoolview", systemImage: "graduationcap")
+            Label("Menuschool", systemImage: "graduationcap")
         }
         .menuBarExtraStyle(.window)
 
@@ -362,17 +362,18 @@ final class AppModel: ObservableObject {
 
 enum SettingsStore {
     private static var fileURL: URL {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appending(path: "Schoolview/settings.json")
+        AppSupportStorage.directoryURL.appending(path: "settings.json")
     }
 
     static func load() throws -> AppSettings {
+        try AppSupportStorage.migrateLegacyFiles()
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return AppSettings() }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode(AppSettings.self, from: data)
     }
 
     static func save(_ settings: AppSettings) throws {
+        try AppSupportStorage.migrateLegacyFiles()
         let directory = fileURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let encoder = JSONEncoder()
@@ -381,19 +382,59 @@ enum SettingsStore {
     }
 }
 
+private enum AppSupportStorage {
+    private static var supportDirectoryURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    }
+
+    static var directoryURL: URL {
+        supportDirectoryURL.appending(path: "Menuschool")
+    }
+
+    private static var legacyDirectoryURL: URL {
+        supportDirectoryURL.appending(path: "Schoolview")
+    }
+
+    static func migrateLegacyFiles() throws {
+        let fileManager = FileManager.default
+        for fileName in ["settings.json", "credentials.json"] {
+            let oldFile = legacyDirectoryURL.appending(path: fileName)
+            let newFile = directoryURL.appending(path: fileName)
+            guard fileManager.fileExists(atPath: oldFile.path),
+                  !fileManager.fileExists(atPath: newFile.path) else {
+                continue
+            }
+
+            try fileManager.createDirectory(at: directoryURL, withIntermediateDirectories: true)
+            try fileManager.moveItem(at: oldFile, to: newFile)
+            if fileName == "credentials.json" {
+                try fileManager.setAttributes(
+                    [.posixPermissions: 0o700],
+                    ofItemAtPath: directoryURL.path
+                )
+                try fileManager.setAttributes(
+                    [.posixPermissions: 0o600],
+                    ofItemAtPath: newFile.path
+                )
+            }
+        }
+    }
+}
+
 enum CredentialStore {
     private static var fileURL: URL {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appending(path: "Schoolview/credentials.json")
+        AppSupportStorage.directoryURL.appending(path: "credentials.json")
     }
 
     static func load() throws -> StoredCredentials? {
+        try AppSupportStorage.migrateLegacyFiles()
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return nil }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode(StoredCredentials.self, from: data)
     }
 
     static func save(_ credentials: StoredCredentials) throws {
+        try AppSupportStorage.migrateLegacyFiles()
         let directory = fileURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(
             at: directory,
@@ -406,6 +447,7 @@ enum CredentialStore {
     }
 
     static func delete() throws {
+        try AppSupportStorage.migrateLegacyFiles()
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
         try FileManager.default.removeItem(at: fileURL)
     }
@@ -433,7 +475,7 @@ struct PortalClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = HTTPCookieStorage.shared
         configuration.timeoutIntervalForRequest = 25
-        configuration.httpAdditionalHeaders = ["User-Agent": "Schoolview/1.0"]
+        configuration.httpAdditionalHeaders = ["User-Agent": "Menuschool/1.0"]
         self.redirectDelegate = redirectDelegate
         session = URLSession(configuration: configuration, delegate: redirectDelegate, delegateQueue: nil)
     }
@@ -923,7 +965,7 @@ struct CalendarPopover: View {
             }
             .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Schoolview").font(.headline.weight(.semibold))
+                Text("Menuschool").font(.headline.weight(.semibold))
                 if model.settings.showAccountInMenu {
                     Text(model.portalData?.student.name ?? "School timetable")
                         .font(.caption)
@@ -1256,7 +1298,7 @@ struct SettingsView: View {
                     .tag(SettingsTab.about)
             }
             .listStyle(.sidebar)
-            .navigationTitle("Schoolview")
+            .navigationTitle("Menuschool")
         } detail: {
             Group {
                 switch selectedTab {
@@ -1304,7 +1346,7 @@ struct SettingsView: View {
                 )
                     .textFieldStyle(.roundedBorder)
                 HStack {
-                    Text("Enter the web address where you sign in to view your timetable. Schoolview uses its HTTPS site to load your timetable and profile. A path such as /login is optional.")
+                    Text("Enter the web address where you sign in to view your timetable. Menuschool uses its HTTPS site to load your timetable and profile. A path such as /login is optional.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1411,7 +1453,7 @@ struct SettingsView: View {
 
             Section("Storage warning") {
                 Label {
-                    Text("Your school email and password are saved unencrypted in ~/Library/Application Support/Schoolview/credentials.json. Anyone with access to your Mac account or its backups can read them. Sign Out removes this file. Older Keychain entries from the Rust app are not read or migrated.")
+                    Text("Your school email and password are saved unencrypted in ~/Library/Application Support/Menuschool/credentials.json. Anyone with access to your Mac account or its backups can read them. Sign Out removes this file. Older Keychain entries from the Rust app are not read or migrated.")
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -1479,7 +1521,7 @@ struct SettingsView: View {
             Section {
                 Label {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Schoolview").font(.title2.weight(.semibold))
+                        Text("Menuschool").font(.title2.weight(.semibold))
                         Text("Version 1.0 · macOS").font(.caption).foregroundStyle(.secondary)
                     }
                 } icon: {
@@ -1490,8 +1532,8 @@ struct SettingsView: View {
                 .padding(.vertical, 8)
             }
             Section("Privacy & legal") {
-                Text("Schoolview is an independent app, not approved or endorsed by any school or portal operator. Use at your own risk; verify important records in the portal.")
-                Text("Credentials are stored unencrypted as plain text in a local file. Sign-in details and requested records are sent directly to your configured HTTPS portal. Preferences are stored locally. Schoolview does not collect analytics.")
+                Text("Menuschool is an independent app, not approved or endorsed by any school or portal operator. Use at your own risk; verify important records in the portal.")
+                Text("Credentials are stored unencrypted as plain text in a local file. Sign-in details and requested records are sent directly to your configured HTTPS portal. Preferences are stored locally. Menuschool does not collect analytics.")
             }
             Section("Software updates") {
                 Button {
@@ -1500,7 +1542,7 @@ struct SettingsView: View {
                     Label("Check for Updates…", systemImage: "arrow.clockwise")
                 }
                 .disabled(!updater.canCheckForUpdates)
-                Text("Updates are delivered through Sparkle from the Schoolview release feed.")
+                Text("Updates are delivered through Sparkle from the Menuschool release feed.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

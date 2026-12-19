@@ -49,7 +49,7 @@ jobs:
           VERSION="${APP_VERSION#v}"
           mkdir -p updates
           ditto -c -k --sequesterRsrc --keepParent \
-            dist/Schoolview.app "updates/Schoolview-${VERSION}.zip"
+            dist/Menuschool.app "updates/Menuschool-${VERSION}.zip"
 
           GENERATE_APPCAST="$(find .build/artifacts -type f -name generate_appcast -print -quit)"
           if [[ -z "$GENERATE_APPCAST" ]]; then
@@ -66,6 +66,6 @@ jobs:
         run: |
           VERSION="${APP_VERSION#v}"
           gh release upload "$APP_VERSION" \
-            "updates/Schoolview-${VERSION}.zip" \
+            "updates/Menuschool-${VERSION}.zip" \
             updates/appcast.xml \
             --clobber

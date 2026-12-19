@@ -1,13 +1,14 @@
-# Schoolview for macOS
+# Menuschool for macOS
 
 A native SwiftUI menu-bar app for viewing a school timetable, clubs, attendance, and rewards.
-The app stores preferences in `~/Library/Application Support/Schoolview/settings.json`.
+The app stores preferences in `~/Library/Application Support/Menuschool/settings.json`.
 New installations start with an empty portal address; it is stored only in local preferences.
 Portal credentials are stored as unencrypted plain text in
-`~/Library/Application Support/Schoolview/credentials.json`. The file is restricted to the current
+`~/Library/Application Support/Menuschool/credentials.json`. The file is restricted to the current
 macOS account, but anyone with access to that account or its backups can read it. Credentials
 previously saved by the Rust app in Keychain are neither imported nor deleted; enter them again in
-Settings and remove the old Keychain items manually if desired.
+Settings and remove the old Keychain items manually if desired. Existing Schoolview preferences and
+credentials are moved to the Menuschool folder on first launch.
 
 ## Build and run
 
@@ -21,7 +22,7 @@ To package a launchable menu-bar app bundle:
 
 ```sh
 sh Scripts/build-app.sh
-open dist/Schoolview.app
+open dist/Menuschool.app
 ```
 
 ## Portal API routes
@@ -45,7 +46,7 @@ Optional profile enrichment routes may be unavailable without preventing timetab
 The portal URL is normalized to its HTTPS origin; credentials are sent only to that configured origin.
 When attendance records include dates, AM and PM marks on the same date are grouped as one full
 school day. A day with any absence mark counts as a full absent day. If the portal omits dates,
-Schoolview reports individual marks rather than guessing which records belong to the same day.
+Menuschool reports individual marks rather than guessing which records belong to the same day.
 
 ## Updates
 

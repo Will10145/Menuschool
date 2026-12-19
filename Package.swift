@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "Schoolview",
+    name: "Menuschool",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Schoolview", targets: ["SchoolviewApp"])
+        .executable(name: "Menuschool", targets: ["MenuschoolApp"])
     ],
     dependencies: [
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.0")
     ],
     targets: [
         .executableTarget(
-            name: "SchoolviewApp",
+            name: "MenuschoolApp",
             dependencies: [.product(name: "Sparkle", package: "Sparkle")],
             linkerSettings: [
                 .unsafeFlags([

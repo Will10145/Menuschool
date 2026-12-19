@@ -4,11 +4,11 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
-swift build -c release --product Schoolview
+swift build -c release --product Menuschool
 
-APP="$ROOT/dist/Schoolview.app"
+APP="$ROOT/dist/Menuschool.app"
 mkdir -p "$APP/Contents/MacOS"
-cp .build/release/Schoolview "$APP/Contents/MacOS/Schoolview"
+cp .build/release/Menuschool "$APP/Contents/MacOS/Menuschool"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 if [ -n "${APP_VERSION:-}" ]; then
     VERSION=${APP_VERSION#v}
