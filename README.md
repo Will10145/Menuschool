@@ -75,3 +75,7 @@ create a GitHub Release with a numeric tag such as `1.0.0` or `v1.0.1`. The gene
 available at
 `https://github.com/Will10145/Menuschool/releases/latest/download/appcast.xml`. Release bundles
 embed the public key and require signed feeds and verified archives.
+
+The workflow ad-hoc signs the app bundle so Sparkle can verify it while generating the feed. This is
+not Developer ID signing or notarization; macOS may warn users when they first open the downloaded
+app.

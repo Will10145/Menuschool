@@ -33,4 +33,6 @@ if [ -z "$FRAMEWORK" ]; then
 fi
 mkdir -p "$APP/Contents/Frameworks"
 ditto "$FRAMEWORK" "$APP/Contents/Frameworks/Sparkle.framework"
+codesign --force --sign - "$APP"
+codesign --verify --deep --strict "$APP"
 printf 'Built %s\n' "$APP"
