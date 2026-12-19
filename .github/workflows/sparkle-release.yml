@@ -1,8 +1,9 @@
-name: Publish Sparkle release assets
+name: Create Sparkle release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: write
@@ -11,7 +12,7 @@ jobs:
   publish:
     runs-on: macos-14
     env:
-      APP_VERSION: ${{ github.event.release.tag_name }}
+      APP_VERSION: ${{ github.ref_name }}
       SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
       SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
       GH_TOKEN: ${{ github.token }}
@@ -50,10 +51,11 @@ jobs:
             --link "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
             updates
 
-      - name: Upload appcast and update archive
+      - name: Create GitHub Release with update assets
         run: |
           VERSION="${APP_VERSION#v}"
-          gh release upload "$APP_VERSION" \
+          gh release create "$APP_VERSION" \
             "updates/Schoolview-${VERSION}.zip" \
             updates/appcast.xml \
-            --clobber
+            --generate-notes \
+            --title "$APP_VERSION"

@@ -50,8 +50,8 @@ Schoolview reports individual marks rather than guessing which records belong to
 ## Updates
 
 Sparkle 2.11 reads `appcast.xml` from the latest published GitHub Release. Publishing a release
-triggers `.github/workflows/sparkle-release.yml`, which builds the version from the release tag,
-signs the update archive and appcast, and uploads both to that release.
+is automated by `.github/workflows/sparkle-release.yml`: pushing a `v*` version tag builds the app,
+signs the update archive and appcast, and creates a GitHub Release containing both.
 
 Before the first release, configure these repository Actions values:
 
@@ -68,7 +68,7 @@ developer's macOS Keychain to protect this update-signing key; the app itself do
 for school credentials. The exported private-key file is ignored by Git.
 
 The workflow requires both values and will stop with a clear error if either is missing. To publish,
-create a GitHub Release with a numeric tag such as `v1.0.1` and publish it. The generated feed will
-be available at
+push a numeric tag such as `v1.0.1` (`git tag v1.0.1 && git push origin v1.0.1`). The action creates
+the release and the generated feed will be available at
 `https://github.com/Will10145/Menuschool/releases/latest/download/appcast.xml`. Release bundles
 embed the public key and require signed feeds and verified archives.
