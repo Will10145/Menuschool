@@ -2,6 +2,7 @@
 
 A native SwiftUI menu-bar app for viewing a school timetable, clubs, attendance, and rewards.
 The app stores preferences in `~/Library/Application Support/Schoolview/settings.json`.
+New installations start with an empty portal address; it is stored only in local preferences.
 Portal credentials are stored as unencrypted plain text in
 `~/Library/Application Support/Schoolview/credentials.json`. The file is restricted to the current
 macOS account, but anyone with access to that account or its backups can read it. Credentials

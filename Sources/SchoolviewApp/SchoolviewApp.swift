@@ -1300,7 +1300,7 @@ struct SettingsView: View {
                 TextField(
                     "Portal address",
                     text: $portalURL,
-                    prompt: Text("https://school-portal.example")
+                    prompt: Text("Paste your school portal URL")
                 )
                     .textFieldStyle(.roundedBorder)
                 HStack {
