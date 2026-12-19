@@ -1,9 +1,14 @@
-name: Create Sparkle release
+name: Publish Sparkle release assets
 
 on:
-  push:
-    tags:
-      - "v*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing GitHub release tag to process
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -12,7 +17,7 @@ jobs:
   publish:
     runs-on: macos-14
     env:
-      APP_VERSION: ${{ github.ref_name }}
+      APP_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
       SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
       SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
       GH_TOKEN: ${{ github.token }}
@@ -25,9 +30,15 @@ jobs:
             echo "::error::Set the SPARKLE_PUBLIC_KEY Actions variable and SPARKLE_PRIVATE_KEY Actions secret before publishing a release."
             exit 1
           fi
+          if [[ ! "$APP_VERSION" =~ ^v?[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::Release tag must be a numeric dotted version, such as 1.0.0 or v1.0.0."
+            exit 1
+          fi
 
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
 
       - name: Build release app
         run: sh Scripts/build-app.sh
@@ -51,11 +62,10 @@ jobs:
             --link "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
             updates
 
-      - name: Create GitHub Release with update assets
+      - name: Upload signed assets to GitHub Release
         run: |
           VERSION="${APP_VERSION#v}"
-          gh release create "$APP_VERSION" \
+          gh release upload "$APP_VERSION" \
             "updates/Schoolview-${VERSION}.zip" \
             updates/appcast.xml \
-            --generate-notes \
-            --title "$APP_VERSION"
+            --clobber
