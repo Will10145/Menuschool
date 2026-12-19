@@ -1,0 +1,59 @@
+name: Publish Sparkle release assets
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: macos-14
+    env:
+      APP_VERSION: ${{ github.event.release.tag_name }}
+      SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+      SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check signing configuration
+        shell: bash
+        run: |
+          if [[ -z "$SPARKLE_PUBLIC_KEY" || -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "::error::Set the SPARKLE_PUBLIC_KEY Actions variable and SPARKLE_PRIVATE_KEY Actions secret before publishing a release."
+            exit 1
+          fi
+
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build release app
+        run: sh Scripts/build-app.sh
+
+      - name: Create signed update feed
+        shell: bash
+        run: |
+          VERSION="${APP_VERSION#v}"
+          mkdir -p updates
+          ditto -c -k --sequesterRsrc --keepParent \
+            dist/Schoolview.app "updates/Schoolview-${VERSION}.zip"
+
+          GENERATE_APPCAST="$(find .build/artifacts -type f -name generate_appcast -print -quit)"
+          if [[ -z "$GENERATE_APPCAST" ]]; then
+            echo "::error::Sparkle's generate_appcast tool was not found."
+            exit 1
+          fi
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | "$GENERATE_APPCAST" \
+            --ed-key-file - \
+            --download-url-prefix "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${APP_VERSION}/" \
+            --link "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            updates
+
+      - name: Upload appcast and update archive
+        run: |
+          VERSION="${APP_VERSION#v}"
+          gh release upload "$APP_VERSION" \
+            "updates/Schoolview-${VERSION}.zip" \
+            updates/appcast.xml \
+            --clobber

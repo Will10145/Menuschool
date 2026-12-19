@@ -28,9 +28,9 @@
     <string>NSApplication</string>
     <key>SUEnableAutomaticChecks</key>
     <true/>
-    <key>SUCheckInterval</key>
+    <key>SUScheduledCheckInterval</key>
     <integer>86400</integer>
     <key>SUFeedURL</key>
-    <string>https://raw.githubusercontent.com/Will10145/Menuschool/main/appcast.xml</string>
+    <string>https://github.com/Will10145/Menuschool/releases/latest/download/appcast.xml</string>
 </dict>
 </plist>

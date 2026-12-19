@@ -49,9 +49,26 @@ Schoolview reports individual marks rather than guessing which records belong to
 
 ## Updates
 
-Sparkle 2.11 checks the public GitHub raw appcast at
-`https://raw.githubusercontent.com/Will10145/Menuschool/main/appcast.xml`. The checked-in appcast
-is intentionally empty until a signed, versioned app release is published. Before distributing an
-update, increment `CFBundleVersion`, sign the app and update archive, add the Sparkle EdDSA public
-key to `Resources/Info.plist`, and publish the generated appcast and archive. Keep the corresponding
-private signing key out of this public repository.
+Sparkle 2.11 reads `appcast.xml` from the latest published GitHub Release. Publishing a release
+triggers `.github/workflows/sparkle-release.yml`, which builds the version from the release tag,
+signs the update archive and appcast, and uploads both to that release.
+
+Before the first release, configure these repository Actions values:
+
+- Variable `SPARKLE_PUBLIC_KEY`: the base64 EdDSA public key from Sparkle's `generate_keys` tool.
+- Secret `SPARKLE_PRIVATE_KEY`: the corresponding private key export. Keep it out of the repository
+  and never paste it into source files or logs.
+
+After `swift package resolve`, run
+`.build/artifacts/sparkle/Sparkle/bin/generate_keys` once. Copy its printed public key to the
+`SPARKLE_PUBLIC_KEY` Actions variable, then export the private half with
+`.build/artifacts/sparkle/Sparkle/bin/generate_keys -x sparkle-private-key.txt` and copy that file's
+contents into the `SPARKLE_PRIVATE_KEY` Actions secret. Sparkle's developer signing tool uses the
+developer's macOS Keychain to protect this update-signing key; the app itself does not use Keychain
+for school credentials. The exported private-key file is ignored by Git.
+
+The workflow requires both values and will stop with a clear error if either is missing. To publish,
+create a GitHub Release with a numeric tag such as `v1.0.1` and publish it. The generated feed will
+be available at
+`https://github.com/Will10145/Menuschool/releases/latest/download/appcast.xml`. Release bundles
+embed the public key and require signed feeds and verified archives.

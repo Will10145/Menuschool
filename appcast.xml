@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
-    <channel>
-        <title>Schoolview Updates</title>
-        <link>https://github.com/Will10145/Menuschool</link>
-        <description>Updates for Schoolview for macOS.</description>
-        <language>en</language>
-    </channel>
-</rss>
